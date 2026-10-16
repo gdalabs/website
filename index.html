@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="GDA Labs builds open-source tools for crypto, AI agents, and onchain interactions. Projects include Hermes LINE Bridge, Claude Hub, Line Secretary, and more.">
+    <meta name="description" content="GDA Labs builds open-source tools for crypto, AI agents, and onchain interactions. Projects include Bonsai Local for offline Android AI, InferenceMesh, Hermes LINE Bridge, and more.">
     <meta name="keywords" content="GDA Labs, Open Source, AI Agent, Hermes Agent, LINE Bot, Claude Hub, Crypto Tools, Onchain, Blockchain, Self-hosted">
     <title>GDA Labs — Open Source AI & Onchain Tools</title>
     <link rel="canonical" href="https://gdalabs.dev/" />
@@ -44,9 +44,12 @@
     <!-- Header -->
     <header class="header">
         <nav class="nav container">
-            <a href="#" class="logo">
-                <img src="logo.png" alt="GDA Labs Logo" class="logo-img">
-            </a>
+            <div class="brand-group">
+                <a href="#" class="logo">
+                    <img src="logo.png" alt="GDA Labs Logo" class="logo-img">
+                </a>
+                <a class="featured-project" href="https://github.com/gdalabs/bonsai-local-android">Bonsai Local <span>Android preview</span></a>
+            </div>
             <ul class="nav-links">
                 <li><a href="#about">About</a></li>
                 <li><a href="#projects">Projects</a></li>
@@ -122,6 +125,23 @@
         <div class="container">
             <h2 class="section-title">Projects</h2>
             <div class="projects-grid">
+                <div class="project-card featured" id="bonsai-local">
+                    <div class="project-icon" aria-hidden="true">🌳</div>
+                    <h3 class="project-title">Bonsai Local</h3>
+                    <p class="project-description">
+                        PrismML's Ternary Bonsai 2 2B, running locally on Android.
+                        Offline operation reported on a Redmi Note 13 5G with 6 GB physical RAM:
+                        4.51 tokens/s, 2.8 s to first token, and 832 MiB peak process memory.
+                        Owner-reported observations, not a multi-run benchmark. APK and source available.
+                    </p>
+                    <div class="project-tags">
+                        <span class="tag">Offline AI</span>
+                        <span class="tag">Android ARM64</span>
+                        <span class="tag">Ternary LLM</span>
+                        <span class="tag">Open Source</span>
+                    </div>
+                    <a href="https://github.com/gdalabs/bonsai-local-android" target="_blank" rel="noopener noreferrer" class="project-link">View on GitHub →</a>
+                </div>
                 <div class="project-card featured">
                     <div class="project-icon">🔀</div>
                     <h3 class="project-title">InferenceMesh</h3>
