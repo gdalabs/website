@@ -42,6 +42,129 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <dialog id="ascii-intro" aria-label="GDA Labs introduction">
+        <canvas aria-hidden="true"></canvas>
+        <button type="button" autofocus>Skip intro</button>
+    </dialog>
+    <script>
+(() => {
+    const dialog = document.getElementById('ascii-intro');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const key = 'gdalabs.intro.seen';
+    try {
+        if (localStorage.getItem(key)) return;
+        localStorage.setItem(key, '1');
+    } catch {
+        return;
+    }
+    if (motion.matches || document.hidden || !dialog.showModal) return;
+
+    // Luminance sampled from the site's logo.png, including its wordmark.
+    const rows = [
+        "                         -:...::.:*:::.-+..",
+        "                    ...:.*+::::::::::::-- ...*#.   .",
+        "                . .:::::::::::.... ....:...  -=:::.:",
+        "             :- :::. =-::.       .:      .:::: ..:::. :",
+        "           -.:-:: --..        .=#@@%+-       .:.=:.:::. -",
+        "        .. ..:.:.:-:       :+#@@@@@@@%#*-.      :.::=-::",
+        "        .:..: -=:.        .*@@@@@@@@@@@%*:         .=-.::...",
+        "         ..: :@+          .++*#%@@@@%*+--:          ....:%: .",
+        "     :- :-+ .:             ++++++#%==----.          :.:.::- -:",
+        "       : +*.::.     .::   -#%%+=+**---*##=.  .:.       :.:.:.. =.",
+        "    : .:.- :..   .-+*##*=+%#+=::+*+-::-=*%#=+***+-.    ....::: -.",
+        " ...= =.-...  .=+*###*****+=-.-+**+:-:.-=++*******+==:  : : - .-..=",
+        " -= : . - +.  =*###*********=..:=*+::. =*****+++++**+=. *#..:. ::.=",
+        " .. :. .-.%-  --=+*##***+=:...    .    ---=******+=-::. .-.: : :- :",
+        "  :..:.-* :   -==--==*+:.:+=-. :=#%+-  -=*=--=*=::::::.  =.:-%:. .:",
+        "+: .: - - :.  -====-:+::.-*#*+#@@@@@@%**%%+:::+:::::::.  . :.=...: -",
+        ":.:.: : : .:  -=-----+-:..:#@@@@@@@%%@@%%=.:--+:::::::. -... : :.  .",
+        " : .-:- =* :. .:-----+-::.-#*#%@@@@@@%%**+:---+:::::..  : : :: .=- .",
+        " .. .:=--#. -    .:--+-.. -****#%@@%#*++*= .::+::.     . -# -  :-",
+        "  --.. -..#. =*      :.   :*****+*#=++***=    :.      .. -::-.:. =",
+        "   .:.. - .- .+: .        -#**+++*#=++++*+         : .. :. =::. .-",
+        " -:...:..-  :. .-.        .++++++**=+++++-         ::.-: :%- -:.. :-",
+        " -:.......--.::. :-.        .-=++**++=-:      .- .:...-.:--..:    ..",
+        "   .     .:#=:.:==-=-::.:...   .-+*-:     .::-=+**+=-. ::  ..-    :",
+        "     ..::::::====+--===-------:       .:-========-==+++: .::-=..",
+        "    ......::::-=++==-::.:::::-===--=========--:::::::-==+=--::::..",
+        "       ....::-==-:: .... .......:--====---:..  .........::-::...",
+        "          ..                                          ..  .",
+        "            .+#%@@@@@@@@@:=@@@@@@@@@#+.     :@@@%: ..   .",
+        "           -@@@@%########:-#######%@@@@=   :@@@@@@.     .",
+        "          .@@@#.  .::::::  :::      +@@@. :@@@==@@@:",
+        "          :@@@-  .@@@@@@@-=@@@.     .@@@-.%@@+  *@@%:",
+        "          .##%*.  ---=%%@:=@%%     .+%%%.#%%+:%%#%%%#:",
+        "           :####**++++##%:=%##*****#%##-*%#* -====*###:",
+        "            .-=+*******+*:-*********+= =#*+        +**+.",
+        "                      :-          -",
+        "             ........ *%    :===: @*=+- :===:  .....",
+        "             ........ +#    +++## %+:-%:+#+*+  .......",
+        "                      =*===.*+=+* *+-=*.-==+*."
+    ];
+    const ramp = ' .:-=+*#%@';
+    const cells = [];
+    rows.forEach((row, y) => Array.from(row).forEach((glyph, x) => {
+        if (glyph !== ' ') cells.push({x, y, tone: ramp.indexOf(glyph)});
+    }));
+    const canvas = dialog.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const button = dialog.querySelector('button');
+    const palette = Array.from({length: 20}, (_, i) =>
+        'rgb(' + Math.round(8 + i * 10) + ',' + Math.round(65 + i * 10) + ',' + Math.round(98 + i * 8) + ')');
+    let frame;
+    let deadline;
+    function finish() {
+        cancelAnimationFrame(frame);
+        clearTimeout(deadline);
+        dialog.close();
+        motion.removeEventListener('change', finish);
+        document.removeEventListener('visibilitychange', finish);
+        window.removeEventListener('pagehide', finish);
+    }
+    function draw(elapsed) {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        const scale = Math.min(devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
+            canvas.width = Math.round(width * scale);
+            canvas.height = Math.round(height * scale);
+        }
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        const step = Math.min(width / 78, height / 72);
+        ctx.font = (step * 1.6) + 'px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const twist = (1 - Math.min(1, elapsed / 720)) ** 2;
+        for (const {x, y, tone} of cells) {
+            const depth = Math.sin((y + 1) * 0.085) * twist;
+            const dx = (x - 33.5) * (1 - 0.6 * twist) + 14 * depth;
+            const dy = (y - 19) * 1.6 + depth * (x - 33.5) * 0.22;
+            const light = Math.max(0, 1 - Math.abs(x + y * 0.65 - elapsed / 10) / 16);
+            const noise = Math.sin(x * 17 + y * 5 + elapsed / 100);
+            const shade = Math.max(1, Math.min(9, Math.round(tone + noise * twist * 4 + light)));
+            ctx.fillStyle = palette[Math.min(19, shade + Math.round(5 * y / 38 + 6 * light))];
+            ctx.fillText(ramp[shade], width / 2 + dx * step, height / 2 + dy * step);
+        }
+        dialog.style.opacity = String(Math.min(1, Math.max(0, (1300 - elapsed) / 240)));
+    }
+    dialog.showModal();
+    button.addEventListener('click', finish, {once: true});
+    dialog.addEventListener('cancel', event => { event.preventDefault(); finish(); }, {once: true});
+    motion.addEventListener('change', finish);
+    document.addEventListener('visibilitychange', finish);
+    window.addEventListener('pagehide', finish);
+    deadline = setTimeout(finish, 1350);
+    const start = performance.now();
+    function tick(now) {
+        if (now - start >= 1300) return finish();
+        draw(Math.max(0, now - start));
+        frame = requestAnimationFrame(tick);
+    }
+    tick(start);
+})();
+    </script>
     <!-- Header -->
     <header class="header">
         <nav class="nav container">

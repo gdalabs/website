@@ -642,3 +642,35 @@ body {
     .brand-group .logo-img { height: 38px; }
     .brand-name { font-size: 18px; }
 }
+
+#ascii-intro {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    background: #000;
+    color: #bbedf5;
+}
+#ascii-intro[open] { display: grid; place-items: center; }
+#ascii-intro::backdrop { background: transparent; }
+#ascii-intro canvas {
+    width: min(90vw, 66vh, 480px);
+    aspect-ratio: 1;
+}
+#ascii-intro button {
+    position: absolute;
+    right: max(24px, env(safe-area-inset-right));
+    bottom: max(24px, env(safe-area-inset-bottom));
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #42616a;
+    background: #000;
+    color: inherit;
+    font: 14px monospace;
+    cursor: pointer;
+}
+#ascii-intro button:focus-visible { outline: 2px solid #00d4ff; outline-offset: 3px; }
