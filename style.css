@@ -62,7 +62,29 @@ a:hover { color: var(--acid); }
 .project-card { display: flex; flex-direction: column; }
 .project-card:hover,.project-card:focus-within { border-color: #74895e; }
 .project-icon,.feature-icon,.donate-icon { font: bold 1rem/1 var(--mono); color: var(--acid); }
-.project-icon { display: flex; align-items: center; min-height: 4.7rem; margin-bottom: 16px; }
+/* Each illustration occupies the same drafting grid, regardless of its line count. */
+.project-card { container-type: inline-size; }
+.project-icon {
+    position: relative;
+    display: grid;
+    place-content: center;
+    margin: 0 0 20px;
+    height: 10.5rem;
+    border-block: 1px solid #334330;
+    background: radial-gradient(#30402e .65px, transparent .85px) 0 0 / 12px 12px, #0c110e;
+    font: 600 clamp(10px, 4cqi, 15px)/1 var(--mono);
+    color: #bcf58a;
+    text-shadow: 0 0 5px #b1ef6830;
+}
+.project-icon::before,.project-icon::after {
+    content: "+";
+    position: absolute;
+    color: #77896c;
+    font: 10px/1 var(--mono);
+}
+.project-icon::before { left: 3px; top: 3px; }
+.project-icon::after { right: 3px; bottom: 3px; }
+.project-icon span { color: #8de0ce; }
 .project-title,.feature h3,.donate-card h3 { font-size: 1.15rem; line-height: 1.25; letter-spacing: -.04em; }
 .project-description,.feature p,.donate-network { font-size: .86rem; margin: 12px 0; }
 .project-tags { display: flex; flex-wrap: wrap; gap: 5px 9px; margin: auto 0 15px; padding-top: 10px; }
